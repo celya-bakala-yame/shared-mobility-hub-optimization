@@ -1,0 +1,11 @@
+{
+    "n_hubs": 3,
+    "population_size": 20,
+    "n_generations": 40,
+    "crossover_probability": 0.9,
+    "mutation_probability": 0.2,
+    "tournament_size": 3,
+    "elite_size": 2,
+    "seed": 42,
+    "stability_seeds": [0, 1, 2, 3, 4]
+}
