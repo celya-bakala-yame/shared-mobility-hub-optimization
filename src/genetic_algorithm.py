@@ -53,3 +53,37 @@ def tournament_selection(population, fitness_values, tournament_size, rng):
     winner = min(participants, key=lambda i: fitness_values[i])
 
     return population[winner]
+
+
+def crossover(parent1, parent2, rng):
+    """Generate a feasible child using union-based crossover."""
+    common= set(parent1) & set(parent2)
+    remaining = set(parent1) | set(parent2)
+    remaining -= common
+
+    child = set(common)
+    n_missing = 3 - len(child)
+
+    if n_missing > 0:
+        selected = rng.choice(
+            sorted(remaining),
+            size = n_missing,
+            replace = False
+        )
+        child.update(selected.tolist())
+    
+    return tuple(sorted(child))
+
+
+def mutate(chromosome, n_candidates, rng):
+    """Replace one selected hub with an unselected hub."""
+    child = list(chromosome)
+
+    available = sorted(
+        set(range(n_candidates)) - set(chromosome)
+    )
+
+    position = rng.integers(len(child))
+    child[position] = int(rng.choice(available))
+
+    return tuple(sorted(child))

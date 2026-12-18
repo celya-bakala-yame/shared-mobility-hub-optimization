@@ -7,8 +7,11 @@ from pathlib import Path
 
 from src.evaluation import load_data, evaluate_fitness
 from src.genetic_algorithm import (
+    crossover,
     evaluate_chromosome,
-    is_feasible, initialize_population,
+    is_feasible,
+    initialize_population,
+    mutate,
     tournament_selection
 )
 
@@ -74,3 +77,35 @@ def test_tournament_selection():
     winner = tournament_selection(population, fitness_values, 3, rng)
 
     assert winner == (0, 1, 2)
+
+
+def test_crossover():
+    rng = np.random.default_rng(42)
+
+    parent1 = (0, 1, 2)
+    parent2 = (1, 3, 4)
+
+    for _ in range(1000):
+        child = crossover(parent1, parent2, rng)
+
+        assert is_feasible(child)
+        assert 1 in child
+        assert set(child).issubset(set(parent1) | set(parent2))
+
+
+def test_crossover_identical_parents():
+    rng = np.random.default_rng(42)
+    parent = (0, 1, 2)
+
+    assert crossover(parent, parent, rng) == parent
+
+
+def test_mutation():
+    rng = np.random.default_rng(42)
+    chromosome = (0, 1, 2)
+
+    for _ in range(1000):
+        child = mutate(chromosome, 10, rng)
+
+        assert is_feasible(child)
+        assert len(set(chromosome) & set(child)) == 2
