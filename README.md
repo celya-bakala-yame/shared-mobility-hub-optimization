@@ -1,89 +1,100 @@
-# Library Manager
+# Shared Mobility Hub Optimization
 
-A Java desktop application for managing a library's book catalog, developed as an
-individual coursework project for **ECE318: Programming Principles for Engineers**.
-The application allows an administrator to browse, search, filter, sort, and manage
-a large book catalog through a Swing GUI backed by a MySQL database.
+Choosing 3 shared-mobility pickup hubs among 10 candidate sites with a
+genetic algorithm.
 
-## Overview
-The app manages three interconnected entities — **Genres**, **Sub-Genres**, and
-**Books** — imported from the [Amazon Books Dataset](https://www.kaggle.com) (Kaggle),
-split across three CSV files. Each main genre maps to multiple sub-genres, and each
-book belongs to one main genre and one sub-genre.
+ESIEE Paris - E4 - Optimization for Intelligent Systems - Team 2
 
-## Class Diagram
-![Class Diagram](class-diagram.png)
+## Problem
 
-## Features
-**Books**
-- Full CRUD (create, read, update, delete)
-- Search by title or author
-- Filter by main genre, then by sub-genre
-- Sort by rating or price (ascending/descending)
-- Export the book list (full or filtered/sorted subset) as a report
+Select exactly 3 hubs among 10 candidate locations in order to minimize the
+total walking time of commuters, weighted by the number of commuters at each
+demand point. Each demand point is assigned to its nearest selected hub, and
+hubs have no capacity limit (uncapacitated p-median problem, p = 3).
 
-**Genres & Sub-Genres**
-- Full CRUD for both main genres and sub-genres
-- Search by keyword
-- Automatic calculations: total number of books, average rating, average price
-- Export reports including these calculations
+- Main method: genetic algorithm.
+- Validation: exact enumeration of the 120 possible combinations.
+- Data: synthetic dataset with 60 demand points (see `data/README.md`).
 
-**General**
-- Error handling with user-friendly messages on all CRUD operations
-- Handles a large dataset (~78,000 books) with good search/sort performance
+## Installation
 
-## Architecture
-The project follows a classic 3-layer architecture:
+Python 3.13 is the reference version.
 
-```
-GUI (Swing panels)
-   ↓
-LibraryManager (business logic)
-   ↓
-DAO layer (BookDAO, GenreDAO, SubGenreDAO)
-   ↓
-MySQL Database
-```
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
 
-- `Book`, `Genre`, `SubGenre` — model classes
-- `BookDAO`, `GenreDAO`, `SubGenreDAO` — data access layer (JDBC)
-- `LibraryManager` — business logic, delegates to the DAO layer
-- `GUI`, `GenrePanel`, `SubGenrePanel`, `BookPanel` — Swing interface
-- `CsvImporter` — imports genres/sub-genres/books from CSV and links foreign keys
-- `DatabaseInitializer` — creates tables and indexes on first run
+On Windows PowerShell, activate the environment with:
 
-## Tech Stack
-- Java (Maven project)
-- Swing (GUI)
-- JDBC + MySQL
-- OpenCSV (CSV parsing)
+    .venv\Scripts\Activate.ps1
 
-## Dataset
-Located in `data/`:
-- `Genre_df.csv` — 35 main genres
-- `Sub_Genre_df.csv` — 329 sub-genres
-- `Books_df.csv` — ~78,000 books
+## Reproduce the results
 
-## Setup & Run
+    python main.py
 
-1. Make sure a local MySQL server is running, and create the database:
-```sql
-CREATE DATABASE library;
-```
+This single command runs the genetic algorithm and the exact method, then
+writes all metrics and figures to `results/`. Random seeds are fixed in
+`configs/config.json`, so the solutions are identical from one run to the
+next. Only the execution time changes.
 
-2. Set your database credentials as environment variables (never hardcode them):
-```
-DB_URL=jdbc:mysql://localhost:3306/library
-DB_USER=root
-DB_PASSWORD=your_password
-```
+| Option | Default | Meaning |
+|---|---|---|
+| `--data` | `data/processed` | folder containing the three input CSV files |
+| `--config` | `configs/config.json` | genetic algorithm parameters and seeds |
+| `--out` | `results` | output folder |
 
-3. Build and run:
-```bash
-mvn clean install
-```
-Then run the `Main` class — it will create tables, import the CSV data from `data/`,
-and open the GUI.
+The dataset is already included. To generate it again:
 
-## Author
-Lilou Parrin — Data Science & AI student at ESIEE Paris (individual project)
+    python -m src.prepare_data --mode synthetic --seed 42
+
+## Outputs
+
+| File in `results/metrics/` | Content |
+|---|---|
+| `metrics.json` | selected hubs, total and average cost, gap to the optimum |
+| `selected_hubs.csv` | the 3 selected hubs |
+| `assignments.csv` | hub assigned to each demand point |
+| `convergence.csv` | best and mean fitness at each generation |
+| `seed_stability.csv` | results for 5 other random seeds |
+| `ga_configuration_comparison.csv` | comparison of 4 parameter settings (see below) |
+
+| File in `results/figures/` | Content |
+|---|---|
+| `candidate_sites.png` | candidate hubs and demand points |
+| `optimized_hubs.png` | selected hubs |
+| `demand_assignments.png` | demand points assigned to each hub |
+| `convergence.png` | convergence of the genetic algorithm |
+| `algorithm_comparison.png` | genetic algorithm compared with the exact optimum |
+
+The comparison of parameter settings is produced separately:
+
+    python -m src.ga_experiments
+
+## Tests
+
+    python -m pytest
+
+## Project structure
+
+    main.py                    single entry point
+    configs/config.json        parameters and seeds
+    data/processed/            final dataset
+    src/prepare_data.py        data generation and validation
+    src/evaluation.py          data loading, objective function, metrics
+    src/genetic_algorithm.py   genetic algorithm
+    src/ga_experiments.py      comparison of parameter settings
+    src/exact_baseline.py      exact enumeration
+    src/visualization.py       figures
+    tests/                     automated tests and test fixtures
+    docs/interfaces.md         technical conventions
+    results/                   metrics and figures
+    report/                    final report (PDF)
+
+## Team
+
+| Member | Responsibility |
+|---|---|
+| Célya Bakala-Yame | Mathematical modeling, setup and exact method |
+| Zelal Sahin | Data preparation |
+| Ayan Sarkar | Genetic algorithm |
+| Lilou Parrin | Results, figures, integration and delivery |
