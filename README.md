@@ -14,7 +14,7 @@ hubs have no capacity limit (uncapacitated p-median problem, p = 3).
 
 - Main method: genetic algorithm.
 - Validation: exact enumeration of the 120 possible combinations.
-- Data: synthetic dataset with 60 demand points (see `data/README.md`).
+- Data: 10 real BNLC pickup sites (Gif-sur-Yvette) and 60 synthetic demand points (see `data/README.md`).
 
 ## Installation
 
@@ -45,7 +45,7 @@ next. Only the execution time changes.
 
 The dataset is already included. To generate it again:
 
-    python -m src.prepare_data --mode synthetic --seed 42
+    python -m src.prepare_data --mode bnlc --seed 42
 
 ## Outputs
 
