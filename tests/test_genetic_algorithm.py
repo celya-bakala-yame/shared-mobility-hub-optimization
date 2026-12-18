@@ -1,17 +1,20 @@
 """Tests for the genetic algorithm."""
 
+import json
 import numpy as np
 import pytest
 
 from pathlib import Path
 
 from src.evaluation import load_data, evaluate_fitness
+from src.exact_baseline import solve_exact
 from src.genetic_algorithm import (
     crossover,
     evaluate_chromosome,
     is_feasible,
     initialize_population,
     mutate,
+    run_genetic_algorithm,
     tournament_selection
 )
 
@@ -109,3 +112,25 @@ def test_mutation():
 
         assert is_feasible(child)
         assert len(set(chromosome) & set(child)) == 2
+
+
+@pytest.fixture
+def ga_inputs():
+    test_dir = Path(__file__).parent
+    data = load_data(test_dir / "fixtures")
+
+    config_path = test_dir.parent / "configs" / "config.json"
+    config = json.loads(config_path.read_text())
+
+    return data, config
+
+
+def test_genetic_algorithm(ga_inputs):
+    data, config = ga_inputs
+
+    result = run_genetic_algorithm(data, config, seed=42)
+    exact = solve_exact(data)
+
+    assert result["cost"] == pytest.approx(exact["cost"])
+    assert result["selected_hubs"] == ["H01", "H02", "H03"]
+    assert result["n_unique_solutions"] <= 120
