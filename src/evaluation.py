@@ -224,3 +224,32 @@ def compute_assignments(hubs, data):
             data.weights * nearest_times
         )
     })
+
+
+def compute_metrics(ga, exact, data, seed, t):
+    """Build the content of metrics.json from the GA and exact results."""
+
+    total = float(ga["cost"])
+    optimum = float(exact["cost"])
+
+    # The exact method is optimal: a cheaper GA solution reveals a bug.
+    if total < optimum - 1e-6:
+        raise ValueError("GA cost is lower than the exact optimal cost.")
+
+    if not np.isclose(total, evaluate_fitness(ga["selected_hubs"], data)):
+        raise ValueError("GA cost does not match its selected hubs.")
+
+    if optimum == 0:
+        gap = None
+    else:
+        gap = max(0.0, 100 * (total - optimum) / optimum)
+
+    return {
+        "selected_hubs": sorted(ga["selected_hubs"]),
+        "total_weighted_walking_time": total,
+        "average_weighted_walking_time": total / float(data.weights.sum()),
+        "exact_optimal_cost": optimum,
+        "relative_optimality_gap_percent": gap,
+        "random_seed": int(seed),
+        "execution_time_seconds": float(t)
+    }
