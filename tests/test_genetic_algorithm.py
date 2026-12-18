@@ -134,3 +134,36 @@ def test_genetic_algorithm(ga_inputs):
     assert result["cost"] == pytest.approx(exact["cost"])
     assert result["selected_hubs"] == ["H01", "H02", "H03"]
     assert result["n_unique_solutions"] <= 120
+
+
+def test_ga_reproducibility(ga_inputs):
+    data, config = ga_inputs
+
+    result1 = run_genetic_algorithm(data, config, seed=42)
+    result2 = run_genetic_algorithm(data, config, seed=42)
+
+    assert result1["selected_hubs"] == result2["selected_hubs"]
+    assert result1["cost"] == result2["cost"]
+    assert result1["history"] == result2["history"]
+
+
+def test_invalid_configuration(ga_inputs):
+    data, config = ga_inputs
+    config["elite_size"] = 0
+
+    with pytest.raises(ValueError):
+        run_genetic_algorithm(data, config, seed=42)
+
+
+def test_ga_convergence(ga_inputs):
+    data, config = ga_inputs
+
+    result = run_genetic_algorithm(data, config, seed=42)
+    history = result["history"]
+
+    assert len(history) == config["n_generations"] + 1
+
+    assert all(
+        history[i]["best_fitness"] <= history[i-1]["best_fitness"]
+        for i in range(1, len(history))
+    )
