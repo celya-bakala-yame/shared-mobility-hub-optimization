@@ -1,92 +1,89 @@
-# Shared Mobility Hub Optimization
+# Library Manager
 
-## Academic Context
+A Java desktop application for managing a library's book catalog, developed as an
+individual coursework project for **ECE318: Programming Principles for Engineers**.
+The application allows an administrator to browse, search, filter, sort, and manage
+a large book catalog through a Swing GUI backed by a MySQL database.
 
-- Institution: ESIEE Paris
-- Program: E4 - Data Science and Artificial Intelligence
-- Course: Optimization for Intelligent Systems
-- Team: 2
-- Project: Choosing shared-mobility pickup hubs
-- Submission deadline: December 18, 2026
+## Overview
+The app manages three interconnected entities — **Genres**, **Sub-Genres**, and
+**Books** — imported from the [Amazon Books Dataset](https://www.kaggle.com) (Kaggle),
+split across three CSV files. Each main genre maps to multiple sub-genres, and each
+book belongs to one main genre and one sub-genre.
 
-## Project Overview
+## Class Diagram
+![Class Diagram](class-diagram.png)
 
-This project aims to select three shared-mobility
-pickup hubs among ten candidate locations.
+## Features
+**Books**
+- Full CRUD (create, read, update, delete)
+- Search by title or author
+- Filter by main genre, then by sub-genre
+- Sort by rating or price (ascending/descending)
+- Export the book list (full or filtered/sorted subset) as a report
 
-The objective is to minimize the total walking time
-weighted by the number of commuters at each demand point.
+**Genres & Sub-Genres**
+- Full CRUD for both main genres and sub-genres
+- Search by keyword
+- Automatic calculations: total number of books, average rating, average price
+- Export reports including these calculations
 
-A genetic algorithm is used as the main optimization
-method. An exact enumeration method will be implemented
-as a reference to evaluate solution quality.
+**General**
+- Error handling with user-friendly messages on all CRUD operations
+- Handles a large dataset (~78,000 books) with good search/sort performance
 
-## Problem Constraints
+## Architecture
+The project follows a classic 3-layer architecture:
 
-- Exactly 10 candidate hubs.
-- Exactly 3 selected hubs.
-- Between 30 and 100 demand points.
-- Each demand point is assigned to exactly one selected hub.
-- No hub capacity constraints.
+```
+GUI (Swing panels)
+   ↓
+LibraryManager (business logic)
+   ↓
+DAO layer (BookDAO, GenreDAO, SubGenreDAO)
+   ↓
+MySQL Database
+```
 
-## Team Responsibilities
+- `Book`, `Genre`, `SubGenre` — model classes
+- `BookDAO`, `GenreDAO`, `SubGenreDAO` — data access layer (JDBC)
+- `LibraryManager` — business logic, delegates to the DAO layer
+- `GUI`, `GenrePanel`, `SubGenrePanel`, `BookPanel` — Swing interface
+- `CsvImporter` — imports genres/sub-genres/books from CSV and links foreign keys
+- `DatabaseInitializer` — creates tables and indexes on first run
 
-| Member | Responsibility |
-|---|---|
-| P1 - Celya | Mathematical modeling, setup and exact baseline |
-| P2 | Data engineering and dataset preparation |
-| P3 | Genetic algorithm and optimization |
-| P4 | Results, visualization, integration and delivery |
+## Tech Stack
+- Java (Maven project)
+- Swing (GUI)
+- JDBC + MySQL
+- OpenCSV (CSV parsing)
 
-## Project Structure
+## Dataset
+Located in `data/`:
+- `Genre_df.csv` — 35 main genres
+- `Sub_Genre_df.csv` — 329 sub-genres
+- `Books_df.csv` — ~78,000 books
 
-    data/
-        raw/
-        processed/
-    src/
-    tests/
-        fixtures/
-    configs/
-    docs/
-    report/
-    results/
-        figures/
-        metrics/
+## Setup & Run
 
-## Installation
+1. Make sure a local MySQL server is running, and create the database:
+```sql
+CREATE DATABASE library;
+```
 
-Python 3.13 is the reference environment for this project.
+2. Set your database credentials as environment variables (never hardcode them):
+```
+DB_URL=jdbc:mysql://localhost:3306/library
+DB_USER=root
+DB_PASSWORD=your_password
+```
 
-    python3 -m venv .venv
-    source .venv/bin/activate
-    python -m pip install -r requirements.txt
+3. Build and run:
+```bash
+mvn clean install
+```
+Then run the `Main` class — it will create tables, import the CSV data from `data/`,
+and open the GUI.
 
-For Windows PowerShell, activate the environment using:
-
-    .venv\Scripts\Activate.ps1
-
-## Testing
-
-Once the test files are available, run:
-
-    python -m pytest -v
-
-## Collaboration
-
-Each team member works on a dedicated feature branch.
-
-- feature/modeling-setup
-- feature/data-preparation
-- feature/genetic-algorithm
-- feature/results-integration
-
-Contributions are integrated into main through pull requests.
-
-Technical conventions will be documented in
-docs/interfaces.md.
-
-## Project Status
-
-Project initialization completed.
-Development in progress.
-
+## Author
+Lilou Parrin — Data Science & AI student at ESIEE Paris (individual project)
