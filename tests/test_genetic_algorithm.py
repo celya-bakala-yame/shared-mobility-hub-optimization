@@ -3,7 +3,14 @@
 import numpy as np
 import pytest
 
-from src.genetic_algorithm import is_feasible, initialize_population
+from pathlib import Path
+
+from src.evaluation import load_data, evaluate_fitness
+from src.genetic_algorithm import (
+    evaluate_chromosome,
+    is_feasible, initialize_population,
+    tournament_selection
+)
 
 
 @pytest.mark.parametrize("chromosome", [
@@ -40,3 +47,30 @@ def test_population_reproducibility():
     rng2 = np.random.default_rng(42)
 
     assert (initialize_population(20, 20, rng1) == initialize_population(20, 20, rng2))
+
+
+def test_chromosome_fitness():
+    data = load_data(Path(__file__).parent / "fixtures")
+    cache = {}
+    chromosome = (0, 1, 2)
+
+    fitness = evaluate_chromosome(chromosome, data, cache)
+
+    assert fitness == pytest.approx(
+        evaluate_fitness(["H01", "H02", "H03"], data)
+    )
+    assert cache[chromosome] == fitness
+
+    assert evaluate_chromosome(chromosome, data, cache) == fitness
+    assert len(cache) == 1
+
+
+def test_tournament_selection():
+    rng = np.random.default_rng(42)
+
+    population = [(0, 1, 2), (3, 4, 5), (6, 7, 8)]
+    fitness_values = [90, 150, 120]
+
+    winner = tournament_selection(population, fitness_values, 3, rng)
+
+    assert winner == (0, 1, 2)

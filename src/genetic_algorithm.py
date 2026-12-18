@@ -2,6 +2,7 @@
 
 from time import perf_counter
 
+from matplotlib.colors import to_rgb
 import numpy as np
 
 from src.evaluation import cost_from_indices
@@ -31,3 +32,24 @@ def initialize_population(population_size, n_candidates, rng):
         population.append(chromosome)
     
     return population
+
+
+def evaluate_chromosome(chromosome, data, cache):
+    """Evaluate a chromosome usign cached fitness values."""
+    if chromosome not in cache:
+        cache[chromosome] = cost_from_indices(chromosome, data)
+    
+    return cache[chromosome]
+
+
+def tournament_selection(population, fitness_values, tournament_size, rng):
+    """Select a parent through tournament selection."""
+    participants = rng.choice(
+        len(population),
+        size = tournament_size,
+        replace = False
+    )
+
+    winner = min(participants, key=lambda i: fitness_values[i])
+
+    return population[winner]
