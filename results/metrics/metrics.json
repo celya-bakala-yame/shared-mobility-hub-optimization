@@ -2,12 +2,12 @@
   "selected_hubs": [
     "H03",
     "H04",
-    "H10"
+    "H05"
   ],
-  "total_weighted_walking_time": 12088.360000000002,
-  "average_weighted_walking_time": 9.32743827160494,
-  "exact_optimal_cost": 12088.360000000002,
+  "total_weighted_walking_time": 13904.541000000003,
+  "average_weighted_walking_time": 10.541729340409404,
+  "exact_optimal_cost": 13904.541000000003,
   "relative_optimality_gap_percent": 0.0,
   "random_seed": 42,
-  "execution_time_seconds": 0.011265208013355732
+  "execution_time_seconds": 0.011208958982024342
 }
