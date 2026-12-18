@@ -34,7 +34,7 @@ def test_metrics_reject_cost_below_optimum(data):
 
 
 def test_gap_is_null_when_optimum_is_zero(data):
-    data.times[:] = 0
+    data.times = data.times * 0
     exact = solve_exact(data)
     metrics = compute_metrics(exact, exact, data, 42, 0.1)
     assert metrics["relative_optimality_gap_percent"] is None
